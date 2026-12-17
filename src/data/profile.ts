@@ -3,7 +3,7 @@
  *  TOUTES TES INFOS PERSONNELLES SONT ICI
  * ============================================================
  *  Modifie ce fichier pour mettre à jour le site.
- *  Les projets et articles de blog sont dans src/content/.
+ *  Les projets sont dans src/content/.
  *
  *  ⚠️ Règle d'or : un texte qui contient une apostrophe (') doit être
  *  entouré de guillemets doubles ("...") et pas de guillemets simples.
