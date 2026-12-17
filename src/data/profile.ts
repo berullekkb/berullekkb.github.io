@@ -49,9 +49,7 @@ export const stats = [
 
 // Présentation de l'onglet « À propos » (un paragraphe par élément)
 export const about = [
-  "Élève ingénieur IA & Data à l'UTC (diplôme en août 2027), je suis apprenti ingénieur chez EDF, au sein de la Division Production Nucléaire, depuis septembre 2024.",
-  "J'y conçois des solutions qui transforment des données hétérogènes (constats terrain, documents, tableurs) en outils explicables et utiles aux experts : NLP, systèmes experts, LLM et agents IA. J'aime aussi piloter les projets de bout en bout, de la note de cadrage aux ateliers avec les utilisateurs.",
-  "Je recherche une alternance de 12 mois à partir de septembre 2027, pour mettre mes compétences en IA et en data au service des besoins métiers.",
+  "Je m'appelle Berulle KAMDEM et je suis originaire du Cameroun, un pays dont je suis très fier. J'ai déjà eu l'occasion de me plonger dans l'univers de la data et de l'IA au cours de mes trois ans d'alternance chez EDF. Sur le long terme, j'aimerais continuer à travailler sur ces sujets, avec l'ambition de m'orienter vers la gouvernance de la data et de l'IA à grande échelle, ce pour quoi je prépare notamment la certification internationale CDMP (Certified Data Management Professional).",
 ];
 
 // Frise chronologique : formation + expériences (du plus récent au plus ancien)
@@ -61,6 +59,8 @@ export type TimelineItem = {
   org: string;
   period: string;
   description?: string;
+  // Blocs repliés derrière « … plus » (titre + liste). **mot** = mot en gras.
+  details?: { title: string; items: string[] }[];
 };
 
 export const timeline: TimelineItem[] = [
@@ -70,14 +70,41 @@ export const timeline: TimelineItem[] = [
     org: 'EDF, Division Production Nucléaire, Île-de-France',
     period: 'Depuis sept. 2024',
     description:
-      "Réduction de 50 000 à 2 000 constats terrain à analyser (135 K€/an économisés) grâce au NLP et à une ontologie. Conception d'un système expert de 36 règles de décision explicables. Fiabilisation du suivi de conformité des 19 centrales nucléaires. Classification des contrôles de conformité par LLM et prompt engineering. Pilotage du planning, notes de cadrage et ateliers avec les experts.",
+      "Au sein de la Division Production Nucléaire d'EDF, je pilote des projets Data & IA au service de la conformité industrielle des centrales nucléaires, en collaboration avec les équipes métiers et la R&D.",
+    details: [
+      {
+        title: 'Pilotage de projets',
+        items: [
+          'Cadrage des besoins métiers, planification des activités et définition des priorités.',
+          "Coordination des parties prenantes et suivi de l'avancement des projets.",
+          "Animation d'ateliers d'expertise avec les équipes métiers et la R&D.",
+        ],
+      },
+      {
+        title: 'Data & IA',
+        items: [
+          "Conception d'une architecture d'extraction et d'intégration des données issues du Data Warehouse et de différents systèmes d'information (**Data Architecture & Data Integration**).",
+          'Contrôle de la qualité, de la cohérence et de la fiabilité des données (**Data Quality**).',
+          'Automatisation des processus de traitement et de consolidation des données pour le pilotage d\'un programme national de mise en conformité.',
+          "Conception d'un système expert (**IA symbolique**) traduisant le savoir-faire métier en règles de décision explicables.",
+          "Développement de solutions **NLP et Text Mining** pour l'analyse automatisée de données textuelles.",
+          "Développement d'une approche de classification des contrôles préventifs basée sur les **LLM et le Prompt Engineering**.",
+        ],
+      },
+    ],
+  },
+  {
+    type: 'formation',
+    title: 'Master IA & Management stratégique',
+    org: 'emlyon business school (Paris)',
+    period: 'À partir de sept. 2027',
   },
   {
     type: 'formation',
     title: "Diplôme d'ingénieur, spécialité IA & Data",
     org: 'UTC, Université de technologie de Compiègne',
     period: 'Sept. 2024 à août 2027',
-    description: 'Cours clés : Machine Learning, moteurs de recherche et RAG, statistiques, cloud.',
+    description: 'Cours clés : Machine Learning, moteurs de recherche et RAG, statistiques, réseaux avancés et cloud.',
   },
   {
     type: 'formation',

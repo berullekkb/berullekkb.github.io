@@ -1,54 +1,129 @@
 ---
 import { about, timeline, skills, languages, certifications, engagements } from '../data/profile';
 import Icon from './Icon.astro';
+
+// La frise est séparée en deux blocs : le professionnel, puis l'académique
+const parcours = [
+  { titre: 'Parcours professionnel', items: timeline.filter((i) => i.type === 'experience') },
+  { titre: 'Parcours académique', items: timeline.filter((i) => i.type === 'formation') },
+];
+
+// Sommaire en haut de page : chaque entrée mène à la section du même nom
+const sommaire = [
+  { id: 'titre-presentation', label: 'Qui suis-je ?' },
+  { id: 'titre-parcours', label: 'Parcours' },
+  { id: 'titre-competences', label: 'Compétences' },
+  { id: 'titre-certifications', label: 'Certifications' },
+  { id: 'titre-engagements', label: 'Engagements associatifs' },
+  { id: 'titre-langues', label: 'Langues' },
+];
+
+// Met en gras les passages écrits **comme ceci** dans les textes
+const enrichir = (t: string) =>
+  t
+    .split(/(\*\*.+?\*\*)/g)
+    .filter(Boolean)
+    .map((s) => (s.startsWith('**') ? { gras: true, texte: s.slice(2, -2) } : { gras: false, texte: s }));
 ---
 
 <div class="space-y-12">
+  <!-- Sommaire : accès direct à chaque section -->
+  <nav aria-label="Sommaire" data-sommaire class="rounded-2xl border border-line bg-card p-5">
+    <p class="text-sm font-bold uppercase tracking-wider text-accent">Sommaire</p>
+    <ol class="mt-3 grid gap-1 sm:grid-cols-2">
+      {sommaire.map((entree, i) => (
+        <li>
+          <a
+            href={`#${entree.id}`}
+            class="flex items-center gap-3 rounded-xl px-3 py-2 font-semibold transition-colors hover:bg-accent-soft hover:text-accent focus-visible:bg-accent-soft"
+          >
+            <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-accent-soft text-xs font-bold text-accent">{i + 1}</span>
+            {entree.label}
+          </a>
+        </li>
+      ))}
+    </ol>
+  </nav>
+
   <!-- Présentation -->
   <section aria-labelledby="titre-presentation">
-    <h2 id="titre-presentation" class="font-display text-2xl font-bold">Qui suis-je ?</h2>
+    <h2 id="titre-presentation" class="scroll-mt-24 font-display text-2xl font-bold">Qui suis-je ?</h2>
     <div class="mt-4 space-y-3 text-[17px] leading-relaxed text-muted">
       {about.map((p) => <p>{p}</p>)}
     </div>
   </section>
 
-  <!-- Parcours -->
+  <!-- Parcours : professionnel puis académique -->
   <section aria-labelledby="titre-parcours">
-    <h2 id="titre-parcours" class="font-display text-2xl font-bold">Parcours</h2>
-    <ol class="relative mt-6 space-y-6 border-l-2 border-line pl-7">
-      {timeline.map((item) => (
-        <li class="relative">
-          <span
-            class:list={[
-              'absolute -left-[37px] top-1.5 h-4 w-4 rounded-full border-4 border-paper',
-              item.type === 'experience' ? 'bg-accent' : 'bg-muted',
-            ]}
-            aria-hidden="true"
-          ></span>
-          <div class="rounded-2xl border border-line bg-card p-5">
-            <div class="flex flex-wrap items-center justify-between gap-2">
-              <span
-                class:list={[
-                  'rounded-full px-2.5 py-0.5 text-xs font-bold',
-                  item.type === 'experience' ? 'bg-accent-soft text-accent' : 'bg-paper text-muted',
-                ]}
-              >
-                {item.type === 'experience' ? 'Expérience' : 'Formation'}
-              </span>
-              <span class="text-sm font-semibold text-muted">{item.period}</span>
-            </div>
-            <h3 class="mt-3 font-display text-lg font-bold">{item.title}</h3>
-            <p class="text-[15px] font-semibold text-muted">{item.org}</p>
-            {item.description && <p class="mt-2 text-[15px] text-muted">{item.description}</p>}
-          </div>
-        </li>
+    <h2 id="titre-parcours" class="scroll-mt-24 font-display text-2xl font-bold">Parcours</h2>
+    <div class="mt-6 space-y-10">
+      {parcours.map((groupe, gi) => (
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-accent">{groupe.titre}</h3>
+          <ol class="relative mt-4 space-y-6 border-l-2 border-line pl-7">
+            {groupe.items.map((item, ii) => (
+              <li class="relative">
+                <span
+                  class:list={[
+                    'absolute -left-[37px] top-1.5 h-4 w-4 rounded-full border-4 border-paper',
+                    item.type === 'experience' ? 'bg-accent' : 'bg-muted',
+                  ]}
+                  aria-hidden="true"
+                ></span>
+                <div class="rounded-2xl border border-line bg-card p-5">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span
+                      class:list={[
+                        'rounded-full px-2.5 py-0.5 text-xs font-bold',
+                        item.type === 'experience' ? 'bg-accent-soft text-accent' : 'bg-paper text-muted',
+                      ]}
+                    >
+                      {item.type === 'experience' ? 'Expérience' : 'Formation'}
+                    </span>
+                    <span class="text-sm font-semibold text-muted">{item.period}</span>
+                  </div>
+                  <h4 class="mt-3 font-display text-lg font-bold">{item.title}</h4>
+                  <p class="text-[15px] font-semibold text-muted">{item.org}</p>
+                  {item.details ? (
+                    <div class="mt-2" data-expand>
+                      <p class="line-clamp-2 text-[15px] text-muted" data-intro>{item.description}</p>
+                      <button
+                        type="button"
+                        data-expand-btn
+                        aria-expanded="false"
+                        aria-controls={`detail-${gi}-${ii}`}
+                        class="mt-1 text-[15px] font-semibold text-accent hover:underline focus-visible:underline"
+                      >
+                        … plus
+                      </button>
+                      <div id={`detail-${gi}-${ii}`} data-more hidden class="mt-4 space-y-5">
+                        {item.details.map((bloc) => (
+                          <div>
+                            <h5 class="text-[15px] font-bold">{bloc.title}</h5>
+                            <ul class="mt-2 list-disc space-y-1.5 pl-5 text-[15px] text-muted marker:text-accent">
+                              {bloc.items.map((ligne) => (
+                                <li>{enrichir(ligne).map((morceau) => (morceau.gras ? <strong class="font-bold">{morceau.texte}</strong> : morceau.texte))}</li>
+                              ))}
+                            </ul>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  ) : (
+                    item.description && <p class="mt-2 text-[15px] text-muted">{item.description}</p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
       ))}
-    </ol>
+    </div>
   </section>
 
   <!-- Compétences -->
   <section aria-labelledby="titre-competences">
-    <h2 id="titre-competences" class="font-display text-2xl font-bold">Compétences</h2>
+    <h2 id="titre-competences" class="scroll-mt-24 font-display text-2xl font-bold">Compétences</h2>
     <div class="mt-6 grid gap-4 sm:grid-cols-2">
       {skills.map((group) => (
         <div class="rounded-2xl border border-line bg-card p-5">
@@ -65,7 +140,7 @@ import Icon from './Icon.astro';
 
   <!-- Certifications -->
   <section aria-labelledby="titre-certifications">
-    <h2 id="titre-certifications" class="font-display text-2xl font-bold">Certifications</h2>
+    <h2 id="titre-certifications" class="scroll-mt-24 font-display text-2xl font-bold">Certifications</h2>
     <ul class="mt-6 grid gap-4 sm:grid-cols-2">
       {certifications.map((c) => (
         <li class="flex flex-col overflow-hidden rounded-2xl border border-line bg-card">
@@ -100,7 +175,7 @@ import Icon from './Icon.astro';
 
   <!-- Engagements associatifs -->
   <section aria-labelledby="titre-engagements">
-    <h2 id="titre-engagements" class="font-display text-2xl font-bold">Engagements associatifs</h2>
+    <h2 id="titre-engagements" class="scroll-mt-24 font-display text-2xl font-bold">Engagements associatifs</h2>
     <div class="mt-6 space-y-6">
       {engagements.map((e) => {
         const two = e.images.length > 1;
@@ -155,7 +230,7 @@ import Icon from './Icon.astro';
 
   <!-- Langues -->
   <section aria-labelledby="titre-langues">
-    <h2 id="titre-langues" class="font-display text-2xl font-bold">Langues</h2>
+    <h2 id="titre-langues" class="scroll-mt-24 font-display text-2xl font-bold">Langues</h2>
     <ul class="mt-6 grid gap-3 sm:grid-cols-2">
       {languages.map((l) => (
         <li class="flex items-center justify-between rounded-2xl border border-line bg-card px-5 py-4">
@@ -166,3 +241,34 @@ import Icon from './Icon.astro';
     </ul>
   </section>
 </div>
+
+<script>
+  // Sommaire : défilement doux vers la section, sans changer l'adresse (#a-propos reste en place)
+  // Parcours : « … plus » affiche tout le détail, « moins » le replie
+  document.addEventListener('click', (e) => {
+    const cible = e.target as HTMLElement;
+
+    const lien = cible.closest<HTMLAnchorElement>('[data-sommaire] a');
+    if (lien) {
+      const section = document.getElementById(lien.getAttribute('href')!.slice(1));
+      if (section) {
+        e.preventDefault();
+        section.scrollIntoView();
+        section.setAttribute('tabindex', '-1');
+        section.focus({ preventScroll: true });
+        history.replaceState(null, '', '#a-propos');
+      }
+      return;
+    }
+
+    const bouton = cible.closest<HTMLButtonElement>('[data-expand-btn]');
+    if (bouton) {
+      const bloc = bouton.closest('[data-expand]')!;
+      const ouvert = bouton.getAttribute('aria-expanded') === 'true';
+      bouton.setAttribute('aria-expanded', String(!ouvert));
+      bouton.textContent = ouvert ? '… plus' : 'moins';
+      bloc.querySelector('[data-intro]')?.classList.toggle('line-clamp-2', ouvert);
+      bloc.querySelector<HTMLElement>('[data-more]')!.hidden = ouvert;
+    }
+  });
+</script>
