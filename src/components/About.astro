@@ -13,9 +13,9 @@ const sommaire = [
   { id: 'titre-presentation', label: 'Qui suis-je ?' },
   { id: 'titre-parcours', label: 'Parcours' },
   { id: 'titre-competences', label: 'Compétences' },
+  { id: 'titre-langues', label: 'Langues' },
   { id: 'titre-certifications', label: 'Certifications' },
   { id: 'titre-engagements', label: 'Engagements associatifs' },
-  { id: 'titre-langues', label: 'Langues' },
 ];
 
 // Met en gras les passages écrits **comme ceci** dans les textes
@@ -66,7 +66,7 @@ const enrichir = (t: string) =>
                 <span
                   class:list={[
                     'absolute -left-[37px] top-1.5 h-4 w-4 rounded-full border-4 border-paper',
-                    item.type === 'experience' ? 'bg-accent' : 'bg-muted',
+                    'bg-accent',
                   ]}
                   aria-hidden="true"
                 ></span>
@@ -75,7 +75,7 @@ const enrichir = (t: string) =>
                     <span
                       class:list={[
                         'rounded-full px-2.5 py-0.5 text-xs font-bold',
-                        item.type === 'experience' ? 'bg-accent-soft text-accent' : 'bg-paper text-muted',
+                        'bg-accent-soft text-accent',
                       ]}
                     >
                       {item.type === 'experience' ? 'Expérience' : 'Formation'}
@@ -99,7 +99,7 @@ const enrichir = (t: string) =>
                       <div id={`detail-${gi}-${ii}`} data-more hidden class="mt-4 space-y-5">
                         {item.details.map((bloc) => (
                           <div>
-                            <h5 class="text-[15px] font-bold">{bloc.title}</h5>
+                            {bloc.title && <h5 class="text-[15px] font-bold">{bloc.title}</h5>}
                             <ul class="mt-2 list-disc space-y-1.5 pl-5 text-[15px] text-muted marker:text-accent">
                               {bloc.items.map((ligne) => (
                                 <li>{enrichir(ligne).map((morceau) => (morceau.gras ? <strong class="font-bold">{morceau.texte}</strong> : morceau.texte))}</li>
@@ -136,6 +136,19 @@ const enrichir = (t: string) =>
         </div>
       ))}
     </div>
+  </section>
+
+  <!-- Langues -->
+  <section aria-labelledby="titre-langues">
+    <h2 id="titre-langues" class="scroll-mt-24 font-display text-2xl font-bold">Langues</h2>
+    <ul class="mt-6 grid gap-3 sm:grid-cols-2">
+      {languages.map((l) => (
+        <li class="flex items-center justify-between rounded-2xl border border-line bg-card px-5 py-4">
+          <span class="font-bold">{l.name}</span>
+          <span class="text-sm text-muted">{l.level}</span>
+        </li>
+      ))}
+    </ul>
   </section>
 
   <!-- Certifications -->
@@ -226,19 +239,6 @@ const enrichir = (t: string) =>
         );
       })}
     </div>
-  </section>
-
-  <!-- Langues -->
-  <section aria-labelledby="titre-langues">
-    <h2 id="titre-langues" class="scroll-mt-24 font-display text-2xl font-bold">Langues</h2>
-    <ul class="mt-6 grid gap-3 sm:grid-cols-2">
-      {languages.map((l) => (
-        <li class="flex items-center justify-between rounded-2xl border border-line bg-card px-5 py-4">
-          <span class="font-bold">{l.name}</span>
-          <span class="text-sm text-muted">{l.level}</span>
-        </li>
-      ))}
-    </ul>
   </section>
 </div>
 

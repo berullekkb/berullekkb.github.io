@@ -23,7 +23,8 @@ import { profile, links, stats } from '../data/profile';
           <span class="text-accent">{profile.lastName}</span>
         </h1>
         <p class="mt-4 text-lg font-semibold sm:text-xl">{profile.title}</p>
-        <p class="mt-2 max-w-md text-muted md:max-w-sm">{profile.tagline}</p>
+        <p class="mt-2 text-muted">{profile.tagline}</p>
+        <a href={`tel:${profile.phoneLink}`} class="mt-1 inline-flex items-center gap-1.5 text-muted transition-colors hover:text-accent"><Icon name="phone" class="h-4 w-4" />{profile.phone}</a>
 
         <div class="mt-5 flex items-center justify-center gap-4 text-sm text-muted md:justify-start">
           <span class="inline-flex items-center gap-1.5"><Icon name="pin" class="h-4 w-4" />{profile.location}</span>

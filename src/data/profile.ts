@@ -25,7 +25,9 @@ export const profile = {
   fullName: 'Berulle KAMDEM KAMDEM',
   initials: 'BK',
   title: 'Apprenti ingénieur IA & Data',
-  tagline: "Du NLP aux agents IA : je transforme des données complexes en outils utiles aux métiers.",
+  tagline: 'emlyon business school',
+  phone: '+33 7 57 67 51 60',
+  phoneLink: '+33757675160',
   // Petit badge au-dessus du nom. Mets `null` pour le cacher.
   availability: 'Recherche une alternance dès septembre 2027',
   location: 'Île-de-France',
@@ -44,7 +46,7 @@ export const links = {
 export const stats = [
   { value: 8, suffix: '+', label: 'Projets IA & Data' },
   { value: 2, suffix: '+', label: "Ans d'alternance" },
-  { value: 7, suffix: '', label: 'Certifications' },
+  { value: 8, suffix: '', label: 'Certifications' },
 ];
 
 // Présentation de l'onglet « À propos » (un paragraphe par élément)
@@ -60,7 +62,7 @@ export type TimelineItem = {
   period: string;
   description?: string;
   // Blocs repliés derrière « … plus » (titre + liste). **mot** = mot en gras.
-  details?: { title: string; items: string[] }[];
+  details?: { title?: string; items: string[] }[];
 };
 
 export const timeline: TimelineItem[] = [
@@ -83,7 +85,7 @@ export const timeline: TimelineItem[] = [
       {
         title: 'Data & IA',
         items: [
-          "Conception d'une architecture d'extraction et d'intégration des données issues du Data Warehouse et de différents systèmes d'information (**Data Architecture & Data Integration**).",
+          "Conception d'une architecture d'extraction et d'intégration des données issues du Data Warehouse et de différents systèmes d'information (**Data Architecture** & **Data Integration**).",
           'Contrôle de la qualité, de la cohérence et de la fiabilité des données (**Data Quality**).',
           'Automatisation des processus de traitement et de consolidation des données pour le pilotage d\'un programme national de mise en conformité.',
           "Conception d'un système expert (**IA symbolique**) traduisant le savoir-faire métier en règles de décision explicables.",
@@ -94,17 +96,56 @@ export const timeline: TimelineItem[] = [
     ],
   },
   {
+    type: 'experience',
+    title: 'Data & AI Researcher',
+    org: 'ASN (Alcatel Submarine Networks), Compiègne',
+    period: 'Sept. 2026 à janv. 2027',
+    description:
+      "Dans le cadre d'un projet de recherche exploratoire à l'UTC, en binôme et en partenariat avec ASN, nous avons étudié l'apport de l'intelligence artificielle dans l'exploitation des archives de pose de câbles sous-marins pour évaluer la tranchabilité réelle des fonds.",
+    details: [
+      {
+        items: [
+          "Conception d'un workflow automatisé de lecture et de fusion de données hétérogènes (PDF, Word, Excel) (**Data Integration**).",
+          'Développement de règles de classement et comparaison avec la prédiction du survey (**Rule-based Classification** & **Data Analysis**).',
+          "Exploration d'un modèle de langage local, déployé avec n8n, Docker et Ollama, sans envoi de données vers un service externe (**LLM** & **Data Privacy**).",
+          "Production de fichiers pour un SIG et formalisation d'une **méthodologie reproductible** (**Geospatial Data**).",
+        ],
+      },
+    ],
+  },
+  {
+    type: 'experience',
+    title: 'Machine Learning Researcher',
+    org: 'Université de technologie de Compiègne (UTC)',
+    period: 'Mars à juin 2026',
+    description:
+      "Dans le cadre d'un projet de recherche en tracéologie à l'UTC, j'ai étudié l'apport de l'intelligence artificielle dans la classification des traces d'usure à partir de données issues de la microscopie confocale.",
+    details: [
+      {
+        items: [
+          "Conception d'un pipeline de préparation et de traitement des données (**Data Preprocessing** & **Data Quality**).",
+          'Analyse statistique univariée et multivariée des **paramètres de rugosité surfacique** (ISO 25178).',
+          "Identification des paramètres discriminants et étude de leur complémentarité face aux problématiques d'équifinalité.",
+          'Sélection et construction de combinaisons de paramètres (**Feature Selection** & **Feature Engineering**).',
+          'Développement et évaluation comparative de modèles de classification supervisée (**Machine Learning**).',
+          'Interprétation scientifique des résultats et formalisation d\'une **méthodologie de recherche reproductible**.',
+        ],
+      },
+    ],
+  },
+  {
     type: 'formation',
     title: 'Master IA & Management stratégique',
     org: 'emlyon business school (Paris)',
     period: 'À partir de sept. 2027',
+    description: 'Cours clés : Stratégie Data & IA, Gestion de projet Data & IA, IA générative & agentique, MLOps & LLMOps, AI Act.',
   },
   {
     type: 'formation',
     title: "Diplôme d'ingénieur, spécialité IA & Data",
     org: 'UTC, Université de technologie de Compiègne',
     period: 'Sept. 2024 à août 2027',
-    description: 'Cours clés : Machine Learning, moteurs de recherche et RAG, statistiques, réseaux avancés et cloud.',
+    description: 'Cours clés : Machine Learning, Moteurs de recherche et RAG, Statistiques, Réseaux avancés et Cloud.',
   },
   {
     type: 'formation',
@@ -144,6 +185,12 @@ export const certifications: {
   kind?: string;
   image?: string; // image dans public/cert-
 }[] = [
+  {
+    name: 'Oracle Cloud Infrastructure Certified AI Foundations Associate',
+    issuer: 'Oracle',
+    date: 'Déc. 2026',
+    image: '/cert-oracle-ai-foundations.jpg',
+  },
   {
     name: 'Agile Project Management',
     issuer: 'Google',
