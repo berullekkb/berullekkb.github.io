@@ -44,14 +44,16 @@ export const links = {
 
 // Les 3 chiffres clés de la page d'accueil (animés au scroll)
 export const stats = [
-  { value: 8, suffix: '+', label: 'Projets IA & Data' },
+  { value: 6, suffix: '', label: 'Projets IA & Data' }, // calculé automatiquement d'après src/content/projects/
   { value: 2, suffix: '+', label: "Ans d'alternance" },
   { value: 8, suffix: '', label: 'Certifications' },
 ];
 
 // Présentation de l'onglet « À propos » (un paragraphe par élément)
 export const about = [
-  "Je m'appelle Berulle KAMDEM et je suis originaire du Cameroun, un pays dont je suis très fier. J'ai déjà eu l'occasion de me plonger dans l'univers de la data et de l'IA au cours de mes trois ans d'alternance chez EDF. Sur le long terme, j'aimerais continuer à travailler sur ces sujets, avec l'ambition de m'orienter vers la gouvernance de la data et de l'IA à grande échelle, ce pour quoi je prépare notamment la certification internationale CDMP (Certified Data Management Professional).",
+  "Je m'appelle Berulle KAMDEM et mon objectif est de pouvoir accompagner de grandes organisations dans leurs projets de data et d'IA de bout en bout, du cadrage du besoin à l'analyse de l'existant, puis à la mise en œuvre, en veillant surtout à ce que la donnée reste la référence de base et que sa qualité soit maîtrisée.",
+  "Mon souhait est de continuer à travailler sur des sujets stimulants et variés, ce qui me permettra aussi d'apprendre rapidement et de monter en compétences. C'est ce qui me motive à rejoindre le conseil, et c'est la raison pour laquelle, après mon diplôme d'ingénieur, je continuerai avec le Master IA & Management stratégique de l'emlyon à partir de septembre 2027.",
+  "Sur le long terme, j'aimerais continuer à travailler sur ces sujets, avec l'ambition de m'orienter vers la gouvernance de la data et de l'IA à grande échelle, ce pour quoi je prépare notamment la certification internationale CDMP (Certified Data Management Professional).",
 ];
 
 // Frise chronologique : formation + expériences (du plus récent au plus ancien)

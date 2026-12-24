@@ -5,10 +5,10 @@ import Hero from '../components/Hero.astro';
 import ProjectCard from '../components/ProjectCard.astro';
 import About from '../components/About.astro';
 
-// Projets mis en avant (featured: true dans le fichier MDX), 5 maximum
+// Projets mis en avant (featured: true dans le fichier MDX), 6 maximum
 const featured = (await getCollection('projects', ({ data }) => data.featured))
   .sort((a, b) => a.data.order - b.data.order)
-  .slice(0, 5);
+  .slice(0, 6);
 ---
 
 <BaseLayout>

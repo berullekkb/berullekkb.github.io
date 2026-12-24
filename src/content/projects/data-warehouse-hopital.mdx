@@ -1,0 +1,68 @@
+---
+title: "Data Warehouse [Centre hospitalier]"
+subtitle: "Concevoir un entrepôt de données end-to-end pour un grand centre hospitalier et ses sous-centres"
+category: "Data"
+tech: ["Snowflake", "dbt", "Python", "Airflow", "Power BI", "Docker"]
+cover: "/projects/data-warehouse-hopital.svg"
+featured: true
+order: 3
+date: 2026-06-01
+---
+
+## Contexte
+
+Projet de cours à l'**UTC**, réalisé **en équipe** : concevoir de bout en bout
+l'entrepôt de données d'un **grand centre hospitalier** et de ses sous-centres,
+de l'ingestion des données jusqu'à leur **historisation** et à leur restitution.
+
+Chaque jour, le système d'information source dépose **7 fichiers texte** :
+patients, personnel, chambres, consultations, hospitalisations, traitements et
+médicaments. Les données sont fournies par l'équipe pédagogique pour le projet.
+
+## Le problème
+
+Des fichiers livrés quotidiennement ne forment pas un entrepôt. Il fallait :
+
+- charger les données brutes **sans jamais les perdre** ni les mélanger avec
+  des données déjà nettoyées ;
+- **unifier** des entités qui n'ont pas la même source, comme les patients et
+  le personnel, sous un même référentiel ;
+- **conserver l'historique** des changements, au lieu d'écraser la veille ;
+- savoir à tout moment **quel traitement a produit quelle donnée**.
+
+## Ma démarche
+
+Nous avons construit une architecture en couches, chacune avec un rôle précis :
+
+- **STG** : copie fidèle des fichiers sources, rechargée à chaque exécution
+  par un script **Python** (pandas) qui écrit dans **Snowflake**.
+- **WRK** : nettoyage avec **dbt** (suppression des espaces parasites, rejet
+  des lignes sans identifiant, conversion des types, normalisation des
+  indicateurs), et renommage des colonnes selon une nomenclature commune.
+- **SOC** : le socle, avec des tables propres et **historisées**, jamais
+  recréées. Un référentiel des parties (**R_PART**) donne un identifiant unique
+  aux patients comme au personnel, et les tables d'objets (individus,
+  adresses, téléphones, consultations, hospitalisations, traitements)
+  s'appuient dessus. Les mises à jour passent par des **modèles incrémentaux
+  en merge**.
+- **TCH** et **HST** : le suivi technique des traitements et l'historique des
+  données.
+
+Autour de cette chaîne :
+
+- **Traçabilité** : des macros dbt notent le début et la fin de chaque
+  traitement dans des tables de suivi, et chaque ligne du socle porte
+  l'identifiant de l'exécution qui l'a produite.
+- **Installation reproductible** : les scripts de création de la base, des
+  schémas et des tables sont **idempotents**, et orchestrés par **Airflow**
+  (**Docker**) dans un DAG d'installation.
+- **Qualité et gouvernance des données** : des contrôles de qualité, dans une
+  logique de **data governance**, restitués dans des **tableaux de bord
+  Power BI**.
+
+## Ce que j'en retiens
+
+Un entrepôt de données ne vaut que par la confiance qu'on peut accorder à ce
+qu'il contient. Séparer le brut, le nettoyé et le socle, tracer chaque
+exécution et penser la qualité dès la conception rend les données
+exploitables, et surtout **auditables**.
