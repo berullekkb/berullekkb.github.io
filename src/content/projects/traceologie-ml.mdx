@@ -1,38 +1,86 @@
 ---
 title: "Machine Learning [Traces d'usure, UTC]"
-subtitle: "Classifier l'état et le matériau de traces d'usure à partir de données de microscopie confocale"
+subtitle: "Classer l'état et le matériau d'outils préhistoriques à partir de 91 mesures de microscopie confocale"
 category: "IA"
-tech: ["Python", "Scikit-learn", "SVM", "Random Forest", "Feature Engineering", "ISO 25178"]
+tech: ["Python", "Scikit-learn", "SVM", "Régression logistique", "ISO 25178", "Kruskal-Wallis"]
 cover: "/projects/traceologie-ml.svg"
 featured: true
 order: 5
 date: 2026-06-01
 ---
 
-## Contexte
+## L'enjeu
 
-Projet de recherche en **tracéologie** à l'**UTC** (mars à juin 2026). J'ai
-étudié l'apport de l'intelligence artificielle dans la **classification des
-traces d'usure** à partir de données issues de la **microscopie confocale**.
+En archéologie préhistorique, l'analyse des **traces d'usure** sur les outils en
+pierre permet de savoir quel matériau a été travaillé. Elle reste pourtant
+**qualitative** : elle dépend de l'œil de l'observateur et se heurte à
+l'**équifinalité** (des matériaux différents laissent des traces visuellement
+proches). Résultat : des analyses peu reproductibles et difficiles à comparer.
 
-## Ma démarche
+Projet de recherche à l'**UTC** (printemps 2026), au sein du projet **WOLF** :
+mesurer les surfaces au **microscope confocal**, en extraire des paramètres de
+rugosité normalisés (**ISO 25178**), et tester si l'**IA** peut les classer de
+façon objective.
 
-- Conception d'un pipeline de préparation et de traitement des données
+## La question et les 4 hypothèses
+
+> Les paramètres de rugosité permettent-ils de discriminer l'**état** de la
+> matière, le **matériau** travaillé, et leur combinaison ? Le **masquage** des
+> zones usées améliore-t-il cette discrimination ?
+
+| | Hypothèse | Verdict |
+|---|---|---|
+| H1 | Les paramètres discriminent l'état (frais ou sec) | **Confirmée** |
+| H2 | L'information varie selon le matériau | **Partiellement confirmée** |
+| H3 | Le masquage améliore la qualité du signal | **Non validée** |
+| H4 | Combiner des paramètres de familles différentes révèle plus d'information | **Confirmée, mais hétérogène** |
+
+## Notre démarche
+
+- **Données** : **91 mesures** d'outils en quartzporphyre, sur 4 matériaux (bois,
+  os, roseau, bois de cerf), 2 états et 2 gestes.
+- **Préparation** : pipeline de traitement des images, puis réduction de **21 à
+  12 paramètres** après contrôle de qualité et suppression des redondances
   (**Data Preprocessing** & **Data Quality**).
-- Analyse statistique univariée et multivariée des **paramètres de rugosité
-  surfacique** (ISO 25178).
-- Identification des paramètres discriminants et étude de leur
-  complémentarité face aux problématiques d'équifinalité.
-- Sélection et construction de combinaisons de paramètres (**Feature
-  Selection** & **Feature Engineering**).
-- Développement et évaluation comparative de modèles de classification
-  supervisée (**Machine Learning**).
-- Interprétation scientifique des résultats et formalisation d'une
-  **méthodologie de recherche reproductible**.
+- **Statistiques d'abord** : tests de normalité, **Kruskal-Wallis**, post-hoc de
+  **Dunn** et **ACP**, pour savoir quels paramètres discriminent vraiment.
+- **Combinatoire inter-familles** : construction de combinaisons de paramètres
+  (**Feature Selection** & **Feature Engineering**).
+- **Modèles volontairement sobres** : **5 modèles interprétables** (régression
+  logistique simple, Ridge et Lasso, SVM, arbre de décision). Random Forest,
+  Gradient Boosting et KNN sont **écartés** : trop de risque de surapprentissage
+  sur moins de 100 observations, et une interprétation physique impossible.
+- **Validation exigeante** : **Leave-One-Out**, avec contrôle de l'écart entre
+  entraînement et validation pour repérer les résultats trop optimistes.
 
-## Résultats
+## Résultats en chiffres
 
-- Classification de l'état et du matériau à **75 % de précision**, avec
-  **6 modèles comparés** (SVM, Random Forest…).
-- **4 paramètres discriminants** identifiés sur 12, grâce à un état de l'art
-  et une analyse exploratoire.
+| Cible à classer | Classes | Résultat (Leave-One-Out) | Lecture |
+|---|---|---|---|
+| **État** (frais ou sec) | 2 | **76 %**, F1 de **0,84** (SVM) | **Fiable** |
+| **Matériau** | 4 | **61 %** (hasard : 25 %) | **Partiel** |
+| **Matériau × état** | 7 | **42 %** | **Non exploitable** |
+
+- Le **masquage** n'apporte **aucun gain démontré** : une configuration qui
+  affichait 61 % sur le matériau a été **écartée** après contrôle de l'écart
+  entraînement-validation et de deux classes jamais reconnues.
+- La **combinaison de paramètres** améliore le matériau (de 55,6 % à **61,1 %**)
+  mais pas l'état, où les 12 paramètres bruts contiennent déjà l'essentiel.
+- Le test de Dunn montre un **plafond structurel** : aucun paramètre ne sépare
+  plus de **4 paires de matériaux sur 6**.
+
+## Ce que cela dit au décideur
+
+La valeur d'un modèle se juge à la **fiabilité de son évaluation**, pas au score
+le plus flatteur. Ici, la démarche a permis de **dire où l'IA fonctionne** (l'état
+de la matière), **où elle fonctionne partiellement** (le matériau) et **où elle
+ne doit pas être utilisée** (la combinaison), avec des chiffres pour chaque cas.
+
+## Recommandations
+
+1. **Augmenter le volume de données**, en particulier pour les classes rares.
+2. **Valider en externe** : autre microscope, autre opérateur, autres roches.
+3. **Fiabiliser l'imputation** avant de réévaluer le masquage.
+4. **Automatiser le réglage** des hyperparamètres (**Optuna**) et passer à une
+   **validation croisée imbriquée**.
+5. N'envisager des modèles plus complexes qu'avec nettement plus de données.
