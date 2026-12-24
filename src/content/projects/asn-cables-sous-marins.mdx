@@ -1,9 +1,9 @@
 ---
-title: "Data & IA [Câbles sous-marins, ASN]"
-subtitle: "Exploiter les archives de pose de câbles sous-marins pour évaluer la tranchabilité réelle des fonds"
+title: "Data & Agent AI [Câbles sous-marins, ASN]"
+subtitle: "Reconstituer la tranchabilité réelle des fonds marins à partir des archives de pose de câbles d'Alcatel Submarine Networks"
 category: "Data"
-tech: ["Python", "n8n", "Docker", "Ollama", "SIG", "Data Integration"]
-cover: "/projects/asn-cables-sous-marins.svg"
+tech: ["n8n", "Ollama", "Docker", "Python", "JavaScript", "ArcGIS Pro"]
+cover: "/projects/asn/pose-vue-ensemble.png"
 featured: true
 order: 4
 date: 2026-09-01
@@ -12,23 +12,110 @@ date: 2026-09-01
 ## Contexte
 
 Projet de recherche exploratoire à l'**UTC**, réalisé **en binôme** et en
-partenariat avec **ASN** (Alcatel Submarine Networks). Nous avons étudié
-l'apport de l'intelligence artificielle dans l'exploitation des archives de
-pose de câbles sous-marins, pour évaluer la **tranchabilité réelle des fonds**.
+partenariat avec **ASN** (Alcatel Submarine Networks), qui pose des câbles de
+télécommunication sous-marins. Une fois sur le fond, un câble risque d'être
+arraché par une ancre ou un chalut. Pour le protéger, un navire câblier
+remorque une **charrue sous-marine** qui l'**enfouit** dans le sol : c'est
+l'**ensouillage**.
+
+La charrue s'enfonce plus ou moins selon la dureté du sol. Nous appelons
+**tranchabilité** cette facilité à enfouir le câble. La connaître à l'avance
+permet de prévoir la durée et la complexité des opérations, donc leur coût.
+
+Les données de ce projet sont confidentielles : je ne présente ici que des
+résultats agrégés et des schémas pédagogiques.
+
+## Le problème
+
+ASN conserve les archives des câbles posés en Méditerranée depuis les années
+1980. Elles décrivent le sol **bien plus finement** que la carte publique de
+référence (celle du SHOM, qui découpe la mer en grandes zones), mais elles sont
+dispersées dans des fichiers **hétérogènes** : PDF, Word et Excel. Impossible de
+les exploiter directement.
+
+Le sujet imposait aussi quatre contraintes :
+
+- **confidentialité** : aucune donnée ne doit quitter le poste de travail ;
+- **règles variables** : les seuils de classement changent d'un câble à
+  l'autre, voire d'un segment à l'autre ;
+- **résultats justifiables** : chaque classe attribuée doit pouvoir s'expliquer
+  devant un client ;
+- **reprise par d'autres** : des étudiants non informaticiens doivent pouvoir
+  relancer l'outil.
 
 ## Ma démarche
 
-- Conception d'un workflow automatisé de lecture et de fusion de données
-  hétérogènes (PDF, Word, Excel) (**Data Integration**).
-- Développement de règles de classement et comparaison avec la prédiction du
-  survey (**Rule-based Classification** & **Data Analysis**).
-- Exploration d'un modèle de langage local, déployé avec n8n, Docker et
-  Ollama, sans envoi de données vers un service externe (**LLM** &
-  **Data Privacy**).
-- Production de fichiers pour un SIG et formalisation d'une **méthodologie
-  reproductible** (**Geospatial Data**).
+Nous avons construit une chaîne de traitement complète, de l'archive brute à la carte :
 
-## En cours
+- **Lire le survey** : extraction du tableau de prévision et des règles de
+  classement depuis un PDF, un Word ou un Excel.
+- **Reconstituer la pose** : chaque mesure de la charrue est replacée le long du
+  tracé réellement posé, avec correction du décalage de repérage entre fichiers
+  (**Data Integration**).
+- **Classer chaque mesure** de A (facile) à E, en combinant profondeur atteinte
+  et tension de remorquage, avec une classe F pour les tronçons non enfouis
+  (**Rule-based Classification**).
+- **Comparer** la tranchabilité prévue par le survey et celle réellement
+  rencontrée, intervalle par intervalle.
+- **Exporter vers un SIG** : conversion des positions et fichier prêt pour
+  ArcGIS Pro (**Geospatial Data**).
 
-L'automatisation du traitement par des agents IA, pour accélérer l'aide à la
-décision.
+![Détail de la charrue : le soc fend le sol, le câble descend par la goulotte et la profondeur d'ensouillage est mesurée](/projects/asn/charrue-detail.png)
+
+### La place de l'IA : le modèle propose, le code contrôle
+
+Le tout tourne dans un **workflow n8n** lancé avec **Docker**, depuis un
+formulaire. Un modèle de langage **local** (**qwen3:8b**, servi par **Ollama**)
+intervient quand le code ne reconnaît pas un document, dans quatre cas : lire
+les règles de classement, lire un tableau de survey en PDF non reconnu,
+identifier les colonnes d'un tableau de format inconnu, interpréter des seuils
+écrits en texte libre.
+
+- Chaque réponse du modèle est **vérifiée par le code** (format JSON, valeurs
+  retrouvées dans le texte source, unités converties). Après un refus, un
+  deuxième essai, puis un repli sur le code seul ou sur l'utilisateur.
+- Le modèle n'intervient **jamais** dans le placement, le classement, la
+  comparaison ni la conversion des positions, qui doivent se justifier mesure
+  par mesure et se refaire à l'identique. La chaîne complète fonctionne même
+  sans lui.
+- Tout reste **en local** : n8n, Ollama et les fichiers tournent sur le poste,
+  sans connexion à Internet (**LLM** & **Data Privacy**).
+
+![Schéma illustratif, sol mou : la cible est dépassée avec une faible tension de remorquage](/projects/asn/charrue-sol-mou.png)
+
+![Schéma illustratif, sol dur : la cible est manquée avec une forte tension de remorquage](/projects/asn/charrue-sol-dur.png)
+
+## Résultats en chiffres
+
+Sur un câble de référence posé en 2011, sur plus de 2 000 km :
+
+| | |
+|---|---|
+| Intervalles du survey lus | **49** (dont 11 sans tranchabilité évaluée), soit **2 194,7 km** |
+| Mesures de la charrue classées | **35 634**, une tous les 10 m environ |
+| Mesures qui atteignent la profondeur visée | **97,1 %** |
+| Répartition des classes | B **87,0 %**, E **11,2 %**, C **1,8 %**, A **0,03 %** |
+| Tronçons non enfouis (classe F) | **47**, soit **21 km** |
+| Longueur comparée au survey | **350,7 km**, soit 16 % de la couverture du survey |
+| Concordance avec la prédiction du survey | **15 %** |
+
+- Le câble est enterré **aussi profond que prévu, ou plus**. La faible
+  concordance vient donc de la **tension de remorquage** (médiane de 27,6 t
+  pour un seuil de 20 t entre les classes A et B), pas de la profondeur.
+- Ce résultat ne dit pas si le survey prévoit mal ou si le seuil de tension est
+  trop strict : la question revient aux ingénieurs d'ensouillage d'ASN.
+
+## Limites et suite
+
+Les résultats valent pour **un seul câble** et reposent sur des règles et des
+seuils qu'ASN n'a pas encore validés. La suite est cadrée : faire valider les
+seuils, relier la carte du SHOM aux classes de tranchabilité, traiter d'autres
+câbles, anonymiser les sorties, mesurer l'apport du modèle de langage et tester
+un **agent** sur les formats inconnus. Le prochain atelier-projet, prévu début
+2027, reprendra la chaîne.
+
+## Ce que j'en retiens
+
+Face à des archives hétérogènes et confidentielles, l'IA est plus utile
+**encadrée** : un modèle local qui propose, un code qui contrôle, et une
+démarche documentée pour que d'autres puissent la reprendre.

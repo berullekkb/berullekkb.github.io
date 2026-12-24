@@ -9,6 +9,10 @@ const parcours = [
 ];
 
 // Sommaire en haut de page : chaque entrée mène à la section du même nom
+// Certifications : aperçu replié (3 images + émetteurs), liste complète au clic
+const apercuCertifs = certifications.filter((c) => c.image).slice(0, 3);
+const emetteurs = [...new Set(certifications.map((c) => c.issuer))];
+
 const sommaire = [
   { id: 'titre-presentation', label: 'Qui suis-je ?' },
   { id: 'titre-parcours', label: 'Parcours' },
@@ -154,7 +158,36 @@ const enrichir = (t: string) =>
   <!-- Certifications -->
   <section aria-labelledby="titre-certifications">
     <h2 id="titre-certifications" class="scroll-mt-24 font-display text-2xl font-bold">Certifications</h2>
-    <ul class="mt-6 grid gap-4 sm:grid-cols-2">
+    <!-- Carte cliquable : replie / déroule toute la liste -->
+    <button
+      type="button"
+      data-cert-btn
+      aria-expanded="false"
+      aria-controls="liste-certifications"
+      class="group mt-6 flex w-full items-center gap-4 rounded-2xl border border-line bg-card p-4 text-left transition hover:border-accent/40 sm:gap-6 sm:p-5"
+    >
+      <span class="flex shrink-0 -space-x-8 sm:-space-x-10" aria-hidden="true">
+        {apercuCertifs.map((c, i) => (
+          <img
+            src={c.image}
+            alt=""
+            loading="lazy"
+            decoding="async"
+            class={`aspect-[4/3] w-24 rounded-lg border-2 border-card object-cover object-top shadow-md transition duration-300 sm:w-32 ${i === 0 ? '-rotate-6 group-hover:-rotate-12' : i === 1 ? 'rotate-0' : 'rotate-6 group-hover:rotate-12'}`}
+          />
+        ))}
+      </span>
+      <span class="min-w-0 flex-1">
+        <span class="block font-display text-lg font-bold sm:text-xl">{certifications.length} certifications</span>
+        <span class="mt-1 block text-sm text-muted">{emetteurs.join(', ')}</span>
+        <span class="mt-2 inline-flex items-center gap-1 text-sm font-bold text-accent">
+          <span data-cert-label>Voir toutes les certifications</span>
+        </span>
+      </span>
+      <svg class="h-6 w-6 shrink-0 text-muted transition-transform duration-300 group-aria-expanded:rotate-180" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
+    </button>
+
+    <ul id="liste-certifications" hidden class="mt-4 grid gap-4 sm:grid-cols-2">
       {certifications.map((c) => (
         <li class="flex flex-col overflow-hidden rounded-2xl border border-line bg-card">
           {c.image && (
@@ -258,6 +291,17 @@ const enrichir = (t: string) =>
         section.focus({ preventScroll: true });
         history.replaceState(null, '', '#a-propos');
       }
+      return;
+    }
+
+    const certBtn = cible.closest<HTMLButtonElement>('[data-cert-btn]');
+    if (certBtn) {
+      const ouvert = certBtn.getAttribute('aria-expanded') === 'true';
+      certBtn.setAttribute('aria-expanded', String(!ouvert));
+      const liste = document.getElementById('liste-certifications');
+      if (liste) liste.hidden = ouvert;
+      const label = certBtn.querySelector('[data-cert-label]');
+      if (label) label.textContent = ouvert ? 'Voir toutes les certifications' : 'Masquer les certifications';
       return;
     }
 
